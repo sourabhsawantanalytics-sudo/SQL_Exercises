@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>shop_db — Session Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d12;
+    --bg-glow: #0f1420;
+    --panel: #10141c;
+    --panel-border: #232a37;
+    --chrome: #171c26;
+    --text: #c9d1d9;
+    --text-dim: #6b7685;
+    --teal: #4fd1c5;
+    --amber: #f2a65a;
+    --amber-dim: #7a5730;
+    --line: #1b212c;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -5%, rgba(79,209,197,0.07), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(242,166,90,0.05), transparent 55%),
+      var(--bg);
+    min-height: 100vh;
+  }
+
+  a { color: var(--teal); }
+
+  /* ---------- header ---------- */
+
+  header {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 72px 24px 40px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 8px 1px rgba(79,209,197,0.7);
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(28px, 4.6vw, 44px);
+    line-height: 1.15;
+    margin: 0 0 18px;
+    color: #f0f3f6;
+    letter-spacing: -0.01em;
+  }
+
+  h1 .prompt { color: var(--text-dim); font-weight: 500; }
+  h1 .dbname { color: var(--amber); }
+
+  header p.lede {
+    font-size: 16.5px;
+    line-height: 1.65;
+    color: var(--text-dim);
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  header p.lede code {
+    font-family: 'IBM Plex Mono', monospace;
+    background: var(--chrome);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--teal);
+    font-size: 0.92em;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-top: 34px;
+    padding-top: 26px;
+    border-top: 1px solid var(--line);
+  }
+
+  .meta-item {
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .meta-item .k {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .meta-item .v {
+    font-size: 14.5px;
+    color: var(--text);
+  }
+
+  .meta-item .v.teal { color: var(--teal); }
+  .meta-item .v.amber { color: var(--amber); }
+
+  /* ---------- session log ---------- */
+
+  main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 10px 24px 100px;
+    position: relative;
+  }
+
+  .rail {
+    position: absolute;
+    left: 24px;
+    top: 10px;
+    bottom: 100px;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--panel-border) 4%, var(--panel-border) 96%, transparent);
+    display: none;
+  }
+
+  section.step {
+    margin-bottom: 64px;
+    position: relative;
+  }
+
+  .step-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .step-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--teal);
+    border-radius: 3px;
+    padding: 3px 8px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  section.step:nth-of-type(3) .step-num { background: var(--amber); }
+
+  .step-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: #eef1f5;
+    margin: 0;
+  }
+
+  .step-desc {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-dim);
+    margin: 0 0 20px;
+    max-width: 66ch;
+  }
+
+  .step-desc code {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+    background: var(--chrome);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.9em;
+  }
+
+  /* ---------- terminal window chrome ---------- */
+
+  .terminal {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.6),
+      0 0 0 1px rgba(255,255,255,0.02) inset;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    background: var(--chrome);
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+
+  .terminal-bar .title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin: 0 auto;
+    letter-spacing: 0.02em;
+  }
+
+  .terminal img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ---------- footer ---------- */
+
+  footer {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .summary-card {
+    border: 1px solid var(--panel-border);
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 28px 30px;
+  }
+
+  .summary-card h2 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    color: var(--teal);
+    margin: 0 0 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .schema-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13.5px;
+  }
+
+  .schema-table th, .schema-table td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  .schema-table th {
+    color: var(--text-dim);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .schema-table tr:last-child td { border-bottom: none; }
+
+  .pill {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    border: 1px solid var(--amber-dim);
+    color: var(--amber);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .foot-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 48px;
+    letter-spacing: 0.03em;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 48px 18px 32px; }
+    main { padding: 10px 18px 80px; }
+    footer { padding: 0 18px 60px; }
+    .meta-row { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">MySQL 8.0 &middot; Command Line Client</div>
+  <h1><span class="prompt">mysql&gt;</span> USE <span class="dbname">shop_db</span>;</h1>
+  <p class="lede">
+    A walkthrough of the <code>customers</code> table session — from
+    schema creation to populating and verifying records — captured
+    straight from the command line client.
+  </p>
+
+  <div class="meta-row">
+    <div class="meta-item">
+      <span class="k">Database</span>
+      <span class="v amber">shop_db</span>
+    </div>
+    <div class="meta-item">
+      <span class="k">Table</span>
+      <span class="v teal">customers</span>
+    </div>
+    <div class="meta-item">
+      <span class="k">Columns</span>
+      <span class="v">4</span>
+    </div>
+    <div class="meta-item">
+      <span class="k">Final row count</span>
+      <span class="v">7</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="rail"></div>
+
+  <section class="step">
+    <div class="step-head">
+      <span class="step-num">01</span>
+      <h3 class="step-title">Schema setup</h3>
+    </div>
+    <p class="step-desc">
+      Switches into <code>shop_db</code>, discards an earlier
+      <code>employee</code> table, and creates <code>customers</code> with
+      <code>customer_id</code> as the primary key and <code>mobile_no</code>
+      constrained to be unique. <code>DESC customers;</code> confirms the
+      final structure.
+    </p>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="title">mysql — shop_db</span>
+      </div>
+      <img src="images/customer_desc.png" alt="Creating the customers table and describing its schema">
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head">
+      <span class="step-num">02</span>
+      <h3 class="step-title">Inserting records</h3>
+    </div>
+    <p class="step-desc">
+      A multi-row <code>INSERT</code> first fails with
+      <code>ERROR 1136 — column count doesn't match value count</code> from
+      a stray comma, then succeeds for six customers. A follow-up
+      <code>INSERT</code> without a column list adds a seventh row, bringing
+      the table to 7 records.
+    </p>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="title">mysql — shop_db</span>
+      </div>
+      <img src="images/Insert.png" alt="Inserting customer records with a column-count error, then success">
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-head">
+      <span class="step-num">03</span>
+      <h3 class="step-title">Verifying the data</h3>
+    </div>
+    <p class="step-desc">
+      A final <code>SELECT * FROM customers;</code> confirms all 7 rows —
+      six from the corrected batch insert, plus Priya Nayar added
+      individually — are present and correctly stored.
+    </p>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="title">mysql — shop_db</span>
+      </div>
+      <img src="images/update.png" alt="Final SELECT confirming all customer records">
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="summary-card">
+    <h2>// customers — final schema</h2>
+    <table class="schema-table">
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Null</th><th>Key</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>customer_id</td><td>int</td><td>NO</td><td><span class="pill">PRI</span></td></tr>
+        <tr><td>customer_name</td><td>varchar(30)</td><td>YES</td><td>—</td></tr>
+        <tr><td>city</td><td>varchar(20)</td><td>YES</td><td>—</td></tr>
+        <tr><td>mobile_no</td><td>varchar(15)</td><td>YES</td><td><span class="pill">UNI</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="foot-note">7 rows in set &middot; MySQL 8.0 Command Line Client</p>
+</footer>
+
+</body>
+</html>
